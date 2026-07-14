@@ -21,21 +21,37 @@ export default class MainScene extends Phaser.Scene {
     // Map
     this.load.image('lab_background', '/images/mapnew.webp');
 
-    // Character
-    this.load.image('player_front', '/player/apd/apd_front.webp');
-    this.load.image('player_back', '/player/apd/apd_backward.webp');
-    this.load.image('player_right', '/player/apd/apd_right.webp');
-    this.load.image('player_left', '/player/apd/apd_left.webp');
+    // Character APD
+    this.load.image('player_front_apd', '/player/apd/apd_front.webp');
+    this.load.image('player_back_apd', '/player/apd/apd_backward.webp');
+    this.load.image('player_right_apd', '/player/apd/apd_right.webp');
+    this.load.image('player_left_apd', '/player/apd/apd_left.webp');
     this.load.spritesheet('player_walk_back_sheet', '/player/apd/walk_back.webp', {
       frameWidth: 350,
       frameHeight: 604,
     });
+
+    // Character No-APD
+    this.load.image('player_front_no_apd', '/player/no-apd/front.png');
+    this.load.image('player_back_no_apd', '/player/no-apd/backward.png');
+    this.load.image('player_right_no_apd', '/player/no-apd/right.png');
+    this.load.image('player_left_no_apd', '/player/no-apd/left.png');
+
+    // Default Fallback
+    this.load.image('player_front', '/player/apd/apd_front.webp');
+    this.load.image('player_back', '/player/apd/apd_backward.webp');
+    this.load.image('player_right', '/player/apd/apd_right.webp');
+    this.load.image('player_left', '/player/apd/apd_left.webp');
 
     // UI
     this.load.image('modul_lab', '/images/modulLab.webp');
   }
 
   create(): void {
+    if (this.registry.get('hasAPD') === undefined) {
+      this.registry.set('hasAPD', false);
+    }
+
     const width = this.scale.width;
     const height = this.scale.height;
     this.dynamicInteractPrompt = this.add
@@ -157,6 +173,16 @@ export default class MainScene extends Phaser.Scene {
       this.currentPromptText = null;
       if (this.dynamicInteractPrompt) this.dynamicInteractPrompt.setVisible(false);
       window.dispatchEvent(new CustomEvent('interact-prompt', { detail: null }));
+    });
+
+    this.events.on('resume', () => {
+      this.interactPromptText = null;
+      this.currentPromptText = null;
+      if (this.dynamicInteractPrompt) this.dynamicInteractPrompt.setVisible(false);
+      window.dispatchEvent(new CustomEvent('interact-prompt', { detail: null }));
+      if (this.player && typeof this.player.refreshAPDState === 'function') {
+        this.player.refreshAPDState();
+      }
     });
 
     const workspaceData = [

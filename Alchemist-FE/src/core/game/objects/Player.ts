@@ -15,7 +15,8 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   private lastTextureKey: string = '';
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
-    super(scene, x, y, 'player_back');
+    const hasAPD = Boolean(scene.registry.get('hasAPD'));
+    super(scene, x, y, hasAPD ? 'player_back_apd' : 'player_back_no_apd');
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -88,30 +89,37 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   update(): void {
     if (!this.cursors || !this.wasdKeys) return;
 
+    const hasAPD = Boolean(this.scene.registry.get('hasAPD'));
+
     this.setVelocity(0);
     let moving = false;
 
     if (this.cursors.left?.isDown || this.wasdKeys.A.isDown) {
       this.setVelocityX(-this.moveSpeed);
       if (this.anims.isPlaying) this.anims.stop();
-      this.setTexture('player_left');
+      this.setTexture(hasAPD ? 'player_left_apd' : 'player_left_no_apd');
       this.lastDirection = 'left';
       moving = true;
     } else if (this.cursors.right?.isDown || this.wasdKeys.D.isDown) {
       this.setVelocityX(this.moveSpeed);
       if (this.anims.isPlaying) this.anims.stop();
-      this.setTexture('player_right');
+      this.setTexture(hasAPD ? 'player_right_apd' : 'player_right_no_apd');
       this.lastDirection = 'right';
       moving = true;
     } else if (this.cursors.up?.isDown || this.wasdKeys.W.isDown) {
       this.setVelocityY(-this.moveSpeed);
       if (this.anims.isPlaying) this.anims.stop();
-      this.setTexture('player_front');
+      this.setTexture(hasAPD ? 'player_front_apd' : 'player_front_no_apd');
       this.lastDirection = 'front';
       moving = true;
     } else if (this.cursors.down?.isDown || this.wasdKeys.S.isDown) {
       this.setVelocityY(this.moveSpeed);
-      this.anims.play('player_walk_back', true);
+      if (hasAPD && this.scene.anims.exists('player_walk_back')) {
+        this.anims.play('player_walk_back', true);
+      } else {
+        if (this.anims.isPlaying) this.anims.stop();
+        this.setTexture(hasAPD ? 'player_back_apd' : 'player_back_no_apd');
+      }
       this.lastDirection = 'back';
       moving = true;
     }
@@ -119,13 +127,13 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     if (!moving) {
       if (this.anims.isPlaying) this.anims.stop();
       if (this.lastDirection === 'back') {
-        this.setTexture('player_back');
+        this.setTexture(hasAPD ? 'player_back_apd' : 'player_back_no_apd');
       } else if (this.lastDirection === 'front') {
-        this.setTexture('player_front');
+        this.setTexture(hasAPD ? 'player_front_apd' : 'player_front_no_apd');
       } else if (this.lastDirection === 'left') {
-        this.setTexture('player_left');
+        this.setTexture(hasAPD ? 'player_left_apd' : 'player_left_no_apd');
       } else if (this.lastDirection === 'right') {
-        this.setTexture('player_right');
+        this.setTexture(hasAPD ? 'player_right_apd' : 'player_right_no_apd');
       }
     }
 
@@ -135,6 +143,24 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.setDisplaySize(targetWidth, targetHeight);
 
     // Perbarui ukuran physics body agar cocok dengan texture aktif saat ini
+    this.updateBodySize();
+  }
+
+  public refreshAPDState(): void {
+    const hasAPD = Boolean(this.scene.registry.get('hasAPD'));
+    if (this.anims.isPlaying) this.anims.stop();
+    if (this.lastDirection === 'back') {
+      this.setTexture(hasAPD ? 'player_back_apd' : 'player_back_no_apd');
+    } else if (this.lastDirection === 'front') {
+      this.setTexture(hasAPD ? 'player_front_apd' : 'player_front_no_apd');
+    } else if (this.lastDirection === 'left') {
+      this.setTexture(hasAPD ? 'player_left_apd' : 'player_left_no_apd');
+    } else if (this.lastDirection === 'right') {
+      this.setTexture(hasAPD ? 'player_right_apd' : 'player_right_no_apd');
+    }
+    const targetWidth = this.texture.key === 'player_walk_back_sheet' ? 169 : 270;
+    const targetHeight = this.texture.key === 'player_walk_back_sheet' ? 302 : 300;
+    this.setDisplaySize(targetWidth, targetHeight);
     this.updateBodySize();
   }
 }
