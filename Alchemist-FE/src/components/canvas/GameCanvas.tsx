@@ -10,7 +10,10 @@ import AnalyzeTableScene from '@/core/game/scenes/workspaceScenes/AnalyzeTableSc
 import DisposalScene from '@/core/game/scenes/workspaceScenes/DisposalScene';
 import StorageScene from '@/core/game/scenes/workspaceScenes/StorageScene';
 import TitrationScene from '@/core/game/scenes/workspaceScenes/TitrationScene';
+import QuestScene from '@/core/game/scenes/overlayScenes/QuestScene';
 import { useAlert } from '@/hooks/useAlert/costum-alert';
+import APDScene from '@/core/game/scenes/workspaceScenes/APDScene';
+import WastafelScene from '@/core/game/scenes/workspaceScenes/WastafelScene';
 
 export default function GameCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -48,6 +51,7 @@ export default function GameCanvas() {
 
       const config: Phaser.Types.Core.GameConfig = {
         type: Phaser.AUTO,
+
         width: 1497,
         height: 1051,
         parent: containerRef.current,
@@ -59,18 +63,21 @@ export default function GameCanvas() {
           default: 'arcade', // Mengaktifkan sistem physics arcade untuk mendeteksi pergerakan dan tabrakan
           arcade: {
             gravity: { x: 0, y: 0 }, // Set 0 karena ini game top-down (tidak ada gravitasi jatuh)
-            debug: true,
+            debug: false,
           },
         },
         scene: [
           MainScene,
           NotebookScene,
           InventoryScene,
+          QuestScene,
           TitrationScene,
           AnalyzeTableScene,
           CalculatorScene,
           DisposalScene,
           StorageScene,
+          APDScene,
+          WastafelScene,
         ],
       };
 

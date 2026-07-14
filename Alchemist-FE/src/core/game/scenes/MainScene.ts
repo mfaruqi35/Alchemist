@@ -4,7 +4,7 @@ import Player from '../objects/Player';
 
 export default class MainScene extends Phaser.Scene {
   private interactKey!: Phaser.Input.Keyboard.Key;
-  private notebookKey!: Phaser.Input.Keyboard.Key;
+  private questKey!: Phaser.Input.Keyboard.Key;
   private inventoryKey!: Phaser.Input.Keyboard.Key;
   private activeWorkspaceId: string | null = null;
   private interactPromptText: string | null = null;
@@ -19,19 +19,39 @@ export default class MainScene extends Phaser.Scene {
 
   preload(): void {
     // Map
-    this.load.image('lab_background', '/images/map3.webp');
+    this.load.image('lab_background', '/images/mapnew.webp');
 
-    // Character
+    // Character APD
+    this.load.image('player_front_apd', '/player/apd/apd_front.webp');
+    this.load.image('player_back_apd', '/player/apd/apd_backward.webp');
+    this.load.image('player_right_apd', '/player/apd/apd_right.webp');
+    this.load.image('player_left_apd', '/player/apd/apd_left.webp');
+    this.load.spritesheet('player_walk_back_sheet', '/player/apd/walk_back.webp', {
+      frameWidth: 350,
+      frameHeight: 604,
+    });
+
+    // Character No-APD
+    this.load.image('player_front_no_apd', '/player/no-apd/front.png');
+    this.load.image('player_back_no_apd', '/player/no-apd/backward.png');
+    this.load.image('player_right_no_apd', '/player/no-apd/right.png');
+    this.load.image('player_left_no_apd', '/player/no-apd/left.png');
+
+    // Default Fallback
     this.load.image('player_front', '/player/apd/apd_front.webp');
     this.load.image('player_back', '/player/apd/apd_backward.webp');
     this.load.image('player_right', '/player/apd/apd_right.webp');
     this.load.image('player_left', '/player/apd/apd_left.webp');
 
     // UI
-    this.load.image('objective_border', '/images/borderbg.webp');
+    this.load.image('modul_lab', '/images/modulLab.webp');
   }
 
   create(): void {
+    if (this.registry.get('hasAPD') === undefined) {
+      this.registry.set('hasAPD', false);
+    }
+
     const width = this.scale.width;
     const height = this.scale.height;
     this.dynamicInteractPrompt = this.add
@@ -52,9 +72,35 @@ export default class MainScene extends Phaser.Scene {
     this.dynamicInteractPrompt.setDepth(200);
 
     const bg = this.add.image(width / 2, height / 2, 'lab_background');
+    const objX = width - 550;
+    const objY = 125;
+
+    // const objectiveBorder = this.add.image(objX, objY, 'objective_border');
+    // objectiveBorder.setScale(0.55);
+    // objectiveBorder.setScrollFactor(0); // Fixed position on screen
+
+    const objectiveText = `Tentukan konsentrasi larutan NaOH yang tidak diketahui menggunakan larutan standar HCl 0,2 M sebanyak 25 mL.\n\nAlur:\n- Keselamatan lab: pakai APD\n- Storage: ambil HCl 0,2 M, larutan NaOH unknown, indikator fenolftalein, buret, erlenmeyer\n- Titrasi: isi buret dengan HCl, masukkan NaOH ke erlenmeyer, titrasi sampai warna berubah, catat volume HCl\n- Analysis: hitung konsentrasi NaOH dengan M1V1 = M2V2\n- Disposal: cek pH sisa larutan, buang ke kontainer yang sesuai`;
+
+    const objTextObj = this.add.text(objX, objY - 10, objectiveText, {
+      fontFamily: 'Roboto',
+      fontSize: '9px',
+      color: '#',
+      fontStyle: 'normal', // Tambahkan baris ini untuk membuat teks bold
+      wordWrap: { width: 400, useAdvancedWrap: true },
+      lineSpacing: 4,
+    });
+
+    objTextObj.setOrigin(0.5);
+    objTextObj.setScrollFactor(0);
 
     const scaleY = height / bg.height;
     bg.setScale(scaleY);
+
+    // Tambahkan Icon Modul Lab di pojok kanan atas
+    const modulLabIcon = this.add.image(width - 80, 70, 'modul_lab');
+    modulLabIcon.setScale(0.8);
+    modulLabIcon.setScrollFactor(0);
+    modulLabIcon.setDepth(300);
 
     // Instansiasi player menggunakan class baru
     this.player = new Player(this, 222, 320);
@@ -62,7 +108,7 @@ export default class MainScene extends Phaser.Scene {
     const obstacles = this.physics.add.staticGroup();
 
     // Obstacles
-    const centerTable = this.add.zone(690, 550, 590, 270);
+    const centerTable = this.add.zone(690, 555, 590, 290);
     this.physics.add.existing(centerTable, true);
     obstacles.add(centerTable);
 
@@ -70,7 +116,7 @@ export default class MainScene extends Phaser.Scene {
     this.physics.add.existing(sink, true);
     obstacles.add(sink);
 
-    const wallTop = this.add.zone(697, 130, 1340, 270);
+    const wallTop = this.add.zone(697, 120, 1340, 270);
     this.physics.add.existing(wallTop, true);
     obstacles.add(wallTop);
 
@@ -100,32 +146,11 @@ export default class MainScene extends Phaser.Scene {
 
     this.physics.add.collider(this.player, obstacles);
 
-
-    const objX = width - 550;
-    const objY = 125;
-
-    const objectiveBorder = this.add.image(objX, objY, 'objective_border');
-    objectiveBorder.setScale(0.55);
-    objectiveBorder.setScrollFactor(0); // Fixed position on screen
-
-    const objectiveText = `Tentukan konsentrasi larutan NaOH yang tidak diketahui menggunakan larutan standar HCl 0,2 M sebanyak 25 mL.\n\nAlur:\n- Keselamatan lab: pakai APD\n- Storage: ambil HCl 0,2 M, larutan NaOH unknown, indikator fenolftalein, buret, erlenmeyer\n- Titrasi: isi buret dengan HCl, masukkan NaOH ke erlenmeyer, titrasi sampai warna berubah, catat volume HCl\n- Analysis: hitung konsentrasi NaOH dengan M1V1 = M2V2\n- Disposal: cek pH sisa larutan, buang ke kontainer yang sesuai`;
-
-  const objTextObj = this.add.text(objX, objY - 10, objectiveText, {
-  fontFamily: 'Roboto',
-  fontSize: '11px',
-  color: '#',
-  fontStyle: 'normal', // Tambahkan baris ini untuk membuat teks bold
-  wordWrap: { width: 500, useAdvancedWrap: true },
-  lineSpacing: 4,
-});
-
-objTextObj.setOrigin(0.5);
-objTextObj.setScrollFactor(0);
     // -------------------
 
     if (this.input.keyboard) {
       this.interactKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
-      this.notebookKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.F);
+      this.questKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.Q);
       this.inventoryKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.I);
     }
 
@@ -150,14 +175,25 @@ objTextObj.setScrollFactor(0);
       window.dispatchEvent(new CustomEvent('interact-prompt', { detail: null }));
     });
 
+    this.events.on('resume', () => {
+      this.interactPromptText = null;
+      this.currentPromptText = null;
+      if (this.dynamicInteractPrompt) this.dynamicInteractPrompt.setVisible(false);
+      window.dispatchEvent(new CustomEvent('interact-prompt', { detail: null }));
+      if (this.player && typeof this.player.refreshAPDState === 'function') {
+        this.player.refreshAPDState();
+      }
+    });
+
     const workspaceData = [
       { id: 'buret_station', name: 'Meja Titrasi', x: 700, y: 575, w: 650, h: 260 },
       { id: 'storage', name: 'Lemari', x: 110, y: 800, w: 150, h: 150 },
-      { id: 'meja_analisis', name: 'Meja Analisis', x: 747, y: 980, w: 200, h: 150 },
-      // { id: 'apd', name: 'Alat Pelindung Diri', x: 390, y: 200, w: 220, h: 200 },
-      { id: 'wastafel_cuci', name: 'Wastafel Pembilasan', x: 1374, y: 778, w: 220, h: 320 },
+      { id: 'meja_analisis', name: 'Meja Analisis', x: 700, y: 980, w: 500, h: 150 },
+      { id: 'apd', name: 'Alat Pelindung Diri', x: 420, y: 200, w: 250, h: 200 },
+      { id: 'wastafel', name: 'Wastafel', x: 1374, y: 778, w: 220, h: 320 },
       { id: 'bins', name: 'Tong Sampah', x: 1413, y: 388, w: 180, h: 300 },
       { id: 'exit', name: 'Keluar', x: 120, y: 200, w: 180, h: 200 },
+      { id: 'quest', name: 'Quest', x: 950, y: 200, w: 350, h: 200 },
     ];
 
     this.workspaces = workspaceData.map((data) => {
@@ -172,8 +208,8 @@ objTextObj.setScrollFactor(0);
 
     this.player.update();
 
-    if (Phaser.Input.Keyboard.JustDown(this.notebookKey)) {
-      this.handleOpenGlobalOverlay('notebook');
+    if (Phaser.Input.Keyboard.JustDown(this.questKey)) {
+      this.handleOpenGlobalOverlay('quest');
       return;
     }
     if (Phaser.Input.Keyboard.JustDown(this.inventoryKey)) {
@@ -199,7 +235,9 @@ objTextObj.setScrollFactor(0);
     if (isOverlapping && overlappingWs) {
       this.activeWorkspaceId = overlappingId;
       if (overlappingId === 'exit') {
-        this.interactPromptText = 'Tekan E untuk Keluar';
+        this.interactPromptText = 'Tekan E untuk keluar';
+      } else if (overlappingId == 'quest') {
+        this.interactPromptText = 'Tekan E untuk melihat quest';
       } else {
         this.interactPromptText = `Tekan E untuk pakai\n${overlappingName}`;
       }
@@ -248,8 +286,20 @@ objTextObj.setScrollFactor(0);
         this.scene.pause();
         this.scene.launch('StorageScene');
         break;
+      case 'apd':
+        this.scene.pause();
+        this.scene.launch('APDScene');
+        break;
+      case 'wastafel':
+        this.scene.pause();
+        this.scene.launch('WastafelScene');
+        break;
       case 'exit':
         window.location.href = '/menu';
+        break;
+      case 'quest':
+        this.scene.pause();
+        this.scene.launch('QuestScene');
         break;
       default:
         console.warn(`Workspace ID ${workspaceId} belum terintegrasi dengan scene.`);
@@ -261,14 +311,14 @@ objTextObj.setScrollFactor(0);
     console.log(`Membuka Global Overly ${overlayId}`);
     this.scene.pause();
     switch (overlayId) {
-      case 'notebook':
-        this.scene.launch('NotebookScene');
+      case 'quest':
+        this.scene.launch('QuestScene');
         break;
       case 'inventory':
-        this.scene.launch('InventoryScene'); // Membuka file InventoryScene.ts Anda
+        this.scene.launch('InventoryScene');
         break;
       default:
-        this.scene.resume('MainScene'); // Pengaman jika ID tidak ditemukan
+        this.scene.resume('MainScene');
         break;
     }
   }
